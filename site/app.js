@@ -155,6 +155,7 @@
     state.unit = ui;
     state.lesson = li;
     state.testMode = false;
+    state.mode = 'lesson';
     state.text = unit.lessons[li].text.replace(/\s+/g, ' ').trim();
     state.title = 'الوحدة ' + ar(ui + 1) + ' · ' + unit.lessons[li].title;
     openRunner();
@@ -191,17 +192,26 @@
     main.appendChild(box);
   }
 
+  function addChars(set, str) {
+    for (var i = 0; i < (str || '').length; i++) {
+      var ch = str.charAt(i);
+      if (ch.trim()) set[ch] = true;
+    }
+    return set;
+  }
+
+  // الحروف المتعلمة = حروف الوحدات اللي فيها درس مكتمل + حروف عناوين الدروس المكتملة.
+  // مش نصوص التمارين، عشان كلمة عابرة متوسّعش الحروف المدرسة.
   function learnedChars() {
     var set = {};
     for (var u = 0; u < CURRICULUM.length; u++) {
+      var anyDone = false;
       for (var l = 0; l < CURRICULUM[u].lessons.length; l++) {
         if (!lessonDone(u, l)) continue;
-        var txt = CURRICULUM[u].lessons[l].text || '';
-        for (var i = 0; i < txt.length; i++) {
-          var ch = txt.charAt(i);
-          if (ch.trim()) set[ch] = true;
-        }
+        anyDone = true;
+        addChars(set, CURRICULUM[u].lessons[l].title);
       }
+      if (anyDone) addChars(set, CURRICULUM[u].subtitle);
     }
     return set;
   }
@@ -225,6 +235,7 @@
     }
     var out = shuffled.slice(0, 40);
     state.testMode = false;
+    state.mode = 'generated';
     state.text = out.join(' ');
     state.title = 'تمرين مولّد · ' + ({ easy: 'سهل', medium: 'متوسط', hard: 'متقدّم' }[level] || '') + ' · ' + ar(out.length) + ' كلمة';
     openRunner();
@@ -251,6 +262,7 @@
     var out = [];
     for (var i = 0; i < 90; i++) out.push(pool[Math.floor(Math.random() * pool.length)]);
     state.testMode = true;
+    state.mode = 'test';
     state.text = out.join(' ');
     state.title = 'اختبار سريع · ٦٠ ثانية';
     openRunner();
@@ -271,6 +283,7 @@
       var txt = ta.value.replace(/\s+/g, ' ').trim();
       if (txt.length < 10) { ta.focus(); return; }
       state.testMode = false;
+      state.mode = 'custom';
       state.text = txt;
       state.title = 'نصّك';
       openRunner();
@@ -298,17 +311,26 @@
     main.appendChild(box);
   }
 
+  function addChars(set, str) {
+    for (var i = 0; i < (str || '').length; i++) {
+      var ch = str.charAt(i);
+      if (ch.trim()) set[ch] = true;
+    }
+    return set;
+  }
+
+  // الحروف المتعلمة = حروف الوحدات اللي فيها درس مكتمل + حروف عناوين الدروس المكتملة.
+  // مش نصوص التمارين، عشان كلمة عابرة متوسّعش الحروف المدرسة.
   function learnedChars() {
     var set = {};
     for (var u = 0; u < CURRICULUM.length; u++) {
+      var anyDone = false;
       for (var l = 0; l < CURRICULUM[u].lessons.length; l++) {
         if (!lessonDone(u, l)) continue;
-        var txt = CURRICULUM[u].lessons[l].text || '';
-        for (var i = 0; i < txt.length; i++) {
-          var ch = txt.charAt(i);
-          if (ch.trim()) set[ch] = true;
-        }
+        anyDone = true;
+        addChars(set, CURRICULUM[u].lessons[l].title);
       }
+      if (anyDone) addChars(set, CURRICULUM[u].subtitle);
     }
     return set;
   }
@@ -332,6 +354,7 @@
     }
     var out = shuffled.slice(0, 40);
     state.testMode = false;
+    state.mode = 'generated';
     state.text = out.join(' ');
     state.title = 'تمرين مولّد · ' + ({ easy: 'سهل', medium: 'متوسط', hard: 'متقدّم' }[level] || '') + ' · ' + ar(out.length) + ' كلمة';
     openRunner();
@@ -563,7 +586,7 @@
   }
 
   function handleKey(e) {
-    if (state.view !== 'learn' || state.finished) return;
+    if (state.finished) return;
     if (!document.querySelector('.runner')) return;
     if (e.key === 'Escape') { setView('learn'); return; }
     if (e.key === 'Tab') return;
@@ -632,11 +655,13 @@
     var total = state.correct + state.errors;
     var acc = total ? Math.round(100 * state.correct / total) : 0;
 
-    if (!state.testMode) {
+    if (state.mode === 'lesson' && !state.testMode) {
       var key = lessonKey(state.unit, state.lesson);
       var prev = progress.lessons[key];
       if (rawElapsed >= 5 && (!prev || wpm > prev.wpm)) progress.lessons[key] = { wpm: wpm, acc: acc };
       else if (prev && acc > prev.acc) prev.acc = acc;
+    }
+    if (!state.testMode) {
       progress.sessions = (progress.sessions || 0) + 1;
       progress.minutes = (progress.minutes || 0) + elapsed / 60;
       var day = new Date().toISOString().slice(0, 10);
@@ -657,9 +682,10 @@
     });
     box.appendChild(grid);
     var note = el('p', 'note');
-    if (acc >= 95 && !state.testMode) note.textContent = 'دقة ممتازة. الدرس التالي فُتح.';
-    else if (acc < 95 && !state.testMode) note.textContent = 'الدقة تحت ٩٥٪. أعد الدرس بهدوء أكثر لفتح الدرس التالي.';
-    else note.textContent = 'الاختبار لا يفتح دروسًا. السرعة تُحسب على الحروف الصحيحة.';
+    if (state.mode === 'lesson' && acc >= 95) note.textContent = 'دقة ممتازة. الدرس التالي فُتح.';
+    else if (state.mode === 'lesson') note.textContent = 'الدقة تحت ٩٥٪. أعد الدرس بهدوء أكثر لفتح الدرس التالي.';
+    else if (state.mode === 'test') note.textContent = 'الاختبار لا يفتح دروسًا. السرعة تُحسب على الحروف الصحيحة.';
+    else note.textContent = 'تمرين جانبي — مش بيفتح دروس ولا بيغيّر تقدّمك في المنهج.';
     box.appendChild(note);
 
     var acts = el('div', 'acts');
@@ -669,7 +695,7 @@
     var next = el('button', 'ghost', 'الرجوع للدروس');
     next.addEventListener('click', function () { state.finished = false; setView('learn'); });
     acts.appendChild(next);
-    if (!state.testMode && acc >= 95) {
+    if (state.mode === 'lesson' && acc >= 95) {
       var nx = el('button', 'ghost', 'الدرس التالي');
       nx.addEventListener('click', function () {
         state.finished = false;
