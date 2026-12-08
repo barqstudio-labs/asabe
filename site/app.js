@@ -169,7 +169,33 @@
     var b = el('button', 'primary', 'ابدأ الاختبار');
     b.addEventListener('click', function () { startTest(); });
     box.appendChild(b);
+
+    var gt = el('h2', null, 'أو تدرّب على كلمات مولّدة');
+    gt.style.marginTop = '28px';
+    box.appendChild(gt);
+    box.appendChild(el('p', null, 'تمارين متجددة من كلمات عربية حقيقية، بنفس الحروف اللي اتعلمتها. كل مرة تطلع كلمات مختلفة.'));
+    [['easy', 'سهل'], ['medium', 'متوسط'], ['hard', 'متقدّم']].forEach(function (lv) {
+      var gb = el('button', 'primary', lv[1]);
+      gb.addEventListener('click', function () { startGenerated(lv[0]); });
+      box.appendChild(gb);
+    });
+
     main.appendChild(box);
+  }
+
+  function startGenerated(level) {
+    var pool = (window.GENERATED_WORDS && window.GENERATED_WORDS[level]) || [];
+    if (!pool.length) return;
+    var out = [], last = '';
+    for (var i = 0; i < 40; i++) {
+      var w = pool[Math.floor(Math.random() * pool.length)];
+      if (w === last && pool.length > 1) { i--; continue; }
+      out.push(w); last = w;
+    }
+    state.testMode = false;
+    state.text = out.join(' ');
+    state.title = 'تمرين مولّد · ' + ({ easy: 'سهل', medium: 'متوسط', hard: 'متقدّم' }[level] || '');
+    openRunner();
   }
 
   function allWords() {
@@ -217,7 +243,33 @@
       openRunner();
     });
     box.appendChild(b);
+
+    var gt = el('h2', null, 'أو تدرّب على كلمات مولّدة');
+    gt.style.marginTop = '28px';
+    box.appendChild(gt);
+    box.appendChild(el('p', null, 'تمارين متجددة من كلمات عربية حقيقية، بنفس الحروف اللي اتعلمتها. كل مرة تطلع كلمات مختلفة.'));
+    [['easy', 'سهل'], ['medium', 'متوسط'], ['hard', 'متقدّم']].forEach(function (lv) {
+      var gb = el('button', 'primary', lv[1]);
+      gb.addEventListener('click', function () { startGenerated(lv[0]); });
+      box.appendChild(gb);
+    });
+
     main.appendChild(box);
+  }
+
+  function startGenerated(level) {
+    var pool = (window.GENERATED_WORDS && window.GENERATED_WORDS[level]) || [];
+    if (!pool.length) return;
+    var out = [], last = '';
+    for (var i = 0; i < 40; i++) {
+      var w = pool[Math.floor(Math.random() * pool.length)];
+      if (w === last && pool.length > 1) { i--; continue; }
+      out.push(w); last = w;
+    }
+    state.testMode = false;
+    state.text = out.join(' ');
+    state.title = 'تمرين مولّد · ' + ({ easy: 'سهل', medium: 'متوسط', hard: 'متقدّم' }[level] || '');
+    openRunner();
   }
 
   function openRunner() {
