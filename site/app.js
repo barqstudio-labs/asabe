@@ -202,16 +202,16 @@
 
   // الحروف المتعلمة = حروف الوحدات اللي فيها درس مكتمل + حروف عناوين الدروس المكتملة.
   // مش نصوص التمارين، عشان كلمة عابرة متوسّعش الحروف المدرسة.
+  // الحروف المتعلمة = حروف subtitle الوحدة (الحروف المدرَّسة بالظبط) لوحدها،
+  // وبس للوحدات اللي فيها درس مكتمل. مفيش أي نص حر تاني (عناوين أو نصوص تمارين).
   function learnedChars() {
     var set = {};
     for (var u = 0; u < CURRICULUM.length; u++) {
-      var anyDone = false;
       for (var l = 0; l < CURRICULUM[u].lessons.length; l++) {
-        if (!lessonDone(u, l)) continue;
-        anyDone = true;
-        addChars(set, CURRICULUM[u].lessons[l].title);
+        if (!lessonDone(u, l)) { continue; }
+        addChars(set, CURRICULUM[u].subtitle);
+        break;
       }
-      if (anyDone) addChars(set, CURRICULUM[u].subtitle);
     }
     return set;
   }
@@ -321,16 +321,16 @@
 
   // الحروف المتعلمة = حروف الوحدات اللي فيها درس مكتمل + حروف عناوين الدروس المكتملة.
   // مش نصوص التمارين، عشان كلمة عابرة متوسّعش الحروف المدرسة.
+  // الحروف المتعلمة = حروف subtitle الوحدة (الحروف المدرَّسة بالظبط) لوحدها،
+  // وبس للوحدات اللي فيها درس مكتمل. مفيش أي نص حر تاني (عناوين أو نصوص تمارين).
   function learnedChars() {
     var set = {};
     for (var u = 0; u < CURRICULUM.length; u++) {
-      var anyDone = false;
       for (var l = 0; l < CURRICULUM[u].lessons.length; l++) {
-        if (!lessonDone(u, l)) continue;
-        anyDone = true;
-        addChars(set, CURRICULUM[u].lessons[l].title);
+        if (!lessonDone(u, l)) { continue; }
+        addChars(set, CURRICULUM[u].subtitle);
+        break;
       }
-      if (anyDone) addChars(set, CURRICULUM[u].subtitle);
     }
     return set;
   }
