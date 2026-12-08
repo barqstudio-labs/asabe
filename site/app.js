@@ -173,29 +173,62 @@
     var gt = el('h2', null, 'أو تدرّب على كلمات مولّدة');
     gt.style.marginTop = '28px';
     box.appendChild(gt);
-    box.appendChild(el('p', null, 'تمارين متجددة من كلمات عربية حقيقية، بنفس الحروف اللي اتعلمتها. كل مرة تطلع كلمات مختلفة.'));
+    box.appendChild(el('p', null, 'كلمات عربية حقيقية متدرجة الصعوبة، من الحروف اللي خلّصت دروسها بس، وكل كلمة بتظهر مرة واحدة في التمرين.'));
+    var genMsg = el('p', null, '');
+    genMsg.hidden = true;
+    genMsg.style.color = '#a33';
     [['easy', 'سهل'], ['medium', 'متوسط'], ['hard', 'متقدّم']].forEach(function (lv) {
       var gb = el('button', 'primary', lv[1]);
-      gb.addEventListener('click', function () { startGenerated(lv[0]); });
+      gb.addEventListener('click', function () {
+        var ok = startGenerated(lv[0]);
+        genMsg.hidden = !!ok;
+        if (!ok) genMsg.textContent = 'لسه محتاج تخلّص دروس أكتر. التمرين المولّد بيستخدم الحروف اللي خلّصت دروسها بس — ابدأ من تبويب «الدروس».';
+      });
       box.appendChild(gb);
     });
+    box.appendChild(genMsg);
 
     main.appendChild(box);
   }
 
+  function learnedChars() {
+    var set = {};
+    for (var u = 0; u < CURRICULUM.length; u++) {
+      for (var l = 0; l < CURRICULUM[u].lessons.length; l++) {
+        if (!lessonDone(u, l)) continue;
+        var txt = CURRICULUM[u].lessons[l].text || '';
+        for (var i = 0; i < txt.length; i++) {
+          var ch = txt.charAt(i);
+          if (ch.trim()) set[ch] = true;
+        }
+      }
+    }
+    return set;
+  }
+
   function startGenerated(level) {
     var pool = (window.GENERATED_WORDS && window.GENERATED_WORDS[level]) || [];
-    if (!pool.length) return;
-    var out = [], last = '';
-    for (var i = 0; i < 40; i++) {
-      var w = pool[Math.floor(Math.random() * pool.length)];
-      if (w === last && pool.length > 1) { i--; continue; }
-      out.push(w); last = w;
+    var learned = learnedChars();
+    var allowed = pool.filter(function (w) {
+      for (var i = 0; i < w.length; i++) {
+        var ch = w.charAt(i);
+        if (ch === ' ') continue;
+        if (!learned[ch]) return false;
+      }
+      return true;
+    });
+    if (allowed.length < 6) return false;
+    var shuffled = allowed.slice();
+    for (var k = shuffled.length - 1; k > 0; k--) {
+      var j = Math.floor(Math.random() * (k + 1));
+      var tmp = shuffled[k]; shuffled[k] = shuffled[j]; shuffled[j] = tmp;
     }
+    var out = shuffled.slice(0, 40);
     state.testMode = false;
     state.text = out.join(' ');
-    state.title = 'تمرين مولّد · ' + ({ easy: 'سهل', medium: 'متوسط', hard: 'متقدّم' }[level] || '');
+    state.title = 'تمرين مولّد · ' + ({ easy: 'سهل', medium: 'متوسط', hard: 'متقدّم' }[level] || '') + ' · ' + ar(out.length) + ' كلمة';
     openRunner();
+    return true;
   }
 
   function allWords() {
@@ -247,29 +280,62 @@
     var gt = el('h2', null, 'أو تدرّب على كلمات مولّدة');
     gt.style.marginTop = '28px';
     box.appendChild(gt);
-    box.appendChild(el('p', null, 'تمارين متجددة من كلمات عربية حقيقية، بنفس الحروف اللي اتعلمتها. كل مرة تطلع كلمات مختلفة.'));
+    box.appendChild(el('p', null, 'كلمات عربية حقيقية متدرجة الصعوبة، من الحروف اللي خلّصت دروسها بس، وكل كلمة بتظهر مرة واحدة في التمرين.'));
+    var genMsg = el('p', null, '');
+    genMsg.hidden = true;
+    genMsg.style.color = '#a33';
     [['easy', 'سهل'], ['medium', 'متوسط'], ['hard', 'متقدّم']].forEach(function (lv) {
       var gb = el('button', 'primary', lv[1]);
-      gb.addEventListener('click', function () { startGenerated(lv[0]); });
+      gb.addEventListener('click', function () {
+        var ok = startGenerated(lv[0]);
+        genMsg.hidden = !!ok;
+        if (!ok) genMsg.textContent = 'لسه محتاج تخلّص دروس أكتر. التمرين المولّد بيستخدم الحروف اللي خلّصت دروسها بس — ابدأ من تبويب «الدروس».';
+      });
       box.appendChild(gb);
     });
+    box.appendChild(genMsg);
 
     main.appendChild(box);
   }
 
+  function learnedChars() {
+    var set = {};
+    for (var u = 0; u < CURRICULUM.length; u++) {
+      for (var l = 0; l < CURRICULUM[u].lessons.length; l++) {
+        if (!lessonDone(u, l)) continue;
+        var txt = CURRICULUM[u].lessons[l].text || '';
+        for (var i = 0; i < txt.length; i++) {
+          var ch = txt.charAt(i);
+          if (ch.trim()) set[ch] = true;
+        }
+      }
+    }
+    return set;
+  }
+
   function startGenerated(level) {
     var pool = (window.GENERATED_WORDS && window.GENERATED_WORDS[level]) || [];
-    if (!pool.length) return;
-    var out = [], last = '';
-    for (var i = 0; i < 40; i++) {
-      var w = pool[Math.floor(Math.random() * pool.length)];
-      if (w === last && pool.length > 1) { i--; continue; }
-      out.push(w); last = w;
+    var learned = learnedChars();
+    var allowed = pool.filter(function (w) {
+      for (var i = 0; i < w.length; i++) {
+        var ch = w.charAt(i);
+        if (ch === ' ') continue;
+        if (!learned[ch]) return false;
+      }
+      return true;
+    });
+    if (allowed.length < 6) return false;
+    var shuffled = allowed.slice();
+    for (var k = shuffled.length - 1; k > 0; k--) {
+      var j = Math.floor(Math.random() * (k + 1));
+      var tmp = shuffled[k]; shuffled[k] = shuffled[j]; shuffled[j] = tmp;
     }
+    var out = shuffled.slice(0, 40);
     state.testMode = false;
     state.text = out.join(' ');
-    state.title = 'تمرين مولّد · ' + ({ easy: 'سهل', medium: 'متوسط', hard: 'متقدّم' }[level] || '');
+    state.title = 'تمرين مولّد · ' + ({ easy: 'سهل', medium: 'متوسط', hard: 'متقدّم' }[level] || '') + ' · ' + ar(out.length) + ' كلمة';
     openRunner();
+    return true;
   }
 
   function openRunner() {
