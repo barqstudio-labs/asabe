@@ -1,14 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="أصابع">
-  <rect width="512" height="512" rx="112" fill="#0f766e"/>
-  <g fill="#ffffff" opacity=".95">
-    <rect x="96" y="300" width="64" height="70" rx="16"/>
-    <rect x="176" y="270" width="64" height="100" rx="16"/>
-    <rect x="256" y="286" width="64" height="84" rx="16"/>
-    <rect x="336" y="256" width="64" height="114" rx="16"/>
-    <rect x="96" y="196" width="64" height="76" rx="16" opacity=".55"/>
-    <rect x="176" y="166" width="64" height="76" rx="16" opacity=".55"/>
-    <rect x="256" y="182" width="64" height="76" rx="16" opacity=".55"/>
-    <rect x="336" y="152" width="64" height="76" rx="16" opacity=".55"/>
-  </g>
-  <rect x="96" y="392" width="304" height="44" rx="20" fill="#ffffff" opacity=".9"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="أصابع">
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#429082"/>
+      <stop offset="1" stop-color="#003029"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="9" fill="url(#t)"/>
+  <rect x="9" y="13.2" width="14" height="10.4" rx="3" fill="none" stroke="#fff" stroke-width="2.2"/>
+  <path d="M11.6 9.9a6.4 6.4 0 0 1 8.8 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>
+  <circle cx="16" cy="18.4" r="1.9" fill="#fff"/>
 </svg>
