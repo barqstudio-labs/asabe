@@ -58,7 +58,7 @@
     return lessonDone(u, l - 1);
   }
 
-  var MARK = '<svg viewBox="0 0 32 32" width="46" height="46" aria-hidden="true"><defs><linearGradient id="mk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#429082"/><stop offset="1" stop-color="#003029"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#mk)"/><rect x="9" y="13.2" width="14" height="10.4" rx="3" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M11.6 9.9a6.4 6.4 0 0 1 8.8 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".9"/><circle cx="16" cy="18.4" r="1.9" fill="#fff"/></svg>';
+  var MARK = '<svg viewBox="0 0 32 32" width="46" height="46" aria-hidden="true"><defs><linearGradient id="mk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#429082"/><stop offset="1" stop-color="#003029"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#mk)"/><rect x="9.2" y="14" width="13.6" height="10.6" rx="3.2" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="16" cy="13.4" r="3" fill="#fff"/><rect x="14.4" y="17.6" width="3.2" height="3.6" rx="1.4" fill="#fff"/></svg>';
   var ICO = {
     lock: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>',
     check: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.6 4.6L19 7.6"/></svg>',
