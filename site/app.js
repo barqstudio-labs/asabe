@@ -93,7 +93,7 @@
     var main = el('main', 'main');
     main.id = 'main';
     app.appendChild(main);
-    document.body.appendChild(app);
+    document.body.appendChild(app); var foot = el('footer'); foot.innerHTML = '<a href="LICENSE">الترخيص</a> · <a href="NOTICE.txt">إشعار المصادر</a>'; foot.style.cssText = 'text-align:center;font-size:12px;padding:18px 12px;opacity:.8'; document.body.appendChild(foot);
   }
 
   function setView(v) {
