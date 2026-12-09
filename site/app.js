@@ -658,8 +658,10 @@
     if (state.mode === 'lesson' && !state.testMode) {
       var key = lessonKey(state.unit, state.lesson);
       var prev = progress.lessons[key];
-      if (rawElapsed >= 5 && (!prev || wpm > prev.wpm)) progress.lessons[key] = { wpm: wpm, acc: acc };
-      else if (prev && acc > prev.acc) prev.acc = acc;
+      // الإتمام بيتسجّل دايمًا مهما كان زمن الدرس — الزمن بيأثر على أفضل سرعة بس
+      var bestWpm = prev && prev.wpm ? Math.max(prev.wpm, Math.round(wpm * 10) / 10) : Math.round(wpm * 10) / 10;
+      var bestAcc = prev && prev.acc ? Math.max(prev.acc, acc) : acc;
+      progress.lessons[key] = { wpm: bestWpm, acc: bestAcc };
     }
     if (!state.testMode) {
       progress.sessions = (progress.sessions || 0) + 1;
@@ -682,7 +684,14 @@
     });
     box.appendChild(grid);
     var note = el('p', 'note');
-    if (state.mode === 'lesson' && acc >= 95) note.textContent = 'دقة ممتازة. الدرس التالي فُتح.';
+    var openedNext = false;
+    if (state.mode === 'lesson' && !state.testMode && acc >= 95) {
+      var nextInUnit = state.lesson + 1 < CURRICULUM[state.unit].lessons.length;
+      openedNext = nextInUnit ? lessonUnlocked(state.unit, state.lesson + 1)
+        : (state.unit + 1 < CURRICULUM.length && unitUnlocked(state.unit + 1));
+    }
+    if (state.mode === 'lesson' && acc >= 95 && openedNext) note.textContent = 'دقة ممتازة. الدرس التالي فُتح.';
+    else if (state.mode === 'lesson' && acc >= 95) note.textContent = 'دقة ممتازة. خلّصت دروس الوحدة دي.';
     else if (state.mode === 'lesson') note.textContent = 'الدقة تحت ٩٥٪. أعد الدرس بهدوء أكثر لفتح الدرس التالي.';
     else if (state.mode === 'test') note.textContent = 'الاختبار لا يفتح دروسًا. السرعة تُحسب على الحروف الصحيحة.';
     else note.textContent = 'تمرين جانبي — مش بيفتح دروس ولا بيغيّر تقدّمك في المنهج.';
